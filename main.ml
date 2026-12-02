@@ -12,18 +12,22 @@ let read_file filename =
     raise exn
 
 (* Argumentos aceitos pela linha de comando. *)
-let usage () =
-  prerr_endline "Uso: l2 [--memoria] arquivo.l2";
-  exit 2
+let usage code =
+  let message = "Uso: l2 [--memoria] arquivo.l2\nAjuda: l2 --help" in
+  if code = 0 then print_endline message else prerr_endline message;
+  exit code
+
+let is_filename name = String.length name > 0 && name.[0] <> '-'
 
 let () =
   Printexc.record_backtrace true;
   (* --memoria acrescenta o estado final das celulas a saida. *)
   let (show_memory, filename) =
     match Array.to_list Sys.argv with
-    | [_; filename] when filename <> "--memoria" -> (false, filename)
-    | [_; "--memoria"; filename] -> (true, filename)
-    | _ -> usage ()
+    | [_; "--help"] | [_; "-h"] -> usage 0
+    | [_; filename] when is_filename filename -> (false, filename)
+    | [_; "--memoria"; filename] when is_filename filename -> (true, filename)
+    | _ -> usage 2
   in
   try
     (* run conecta analise, tipagem e avaliacao. *)

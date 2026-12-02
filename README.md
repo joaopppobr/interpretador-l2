@@ -1,86 +1,44 @@
 # Interpretador L2 em OCaml
 
-Trabalho de Linguagens de Programação I. Implementa scanner, parser descendente recursivo, verificação de tipos e avaliador big-step com memória explícita.
+Trabalho de Linguagens de Programação I. O programa faz análise léxica, constrói a AST, verifica os tipos e avalia expressões L2 com memória explícita. O scanner e o parser partem do template fornecido na disciplina. A implementação usa apenas a biblioteca padrão de OCaml.
 
 ## Arquivos
 
-| Arquivo | Responsabilidade |
+| Arquivo | Conteúdo |
 | --- | --- |
-| `l2.ml` | AST, tokens, scanner, parser, tipos, memória e avaliador. |
-| `main.ml` | Leitura do arquivo e saída no terminal. |
-| `tests.ml` | Testes de sintaxe, tipos, valores, escopo e memória. |
-| `examples/` | Programas L2 para executar e apresentar. |
-| `build.ps1` | Compila e executa os testes no Windows desta pasta. |
+| `l2.ml` | Tipos, scanner, parser, verificação de tipos, memória e avaliador big-step. |
+| `main.ml` | Leitura do arquivo, argumentos e apresentação dos resultados ou erros. |
+| `tests.ml` | Testes de sintaxe, tipos, escopo, avaliação e memória. |
+| `examples/` | Programas válidos e exemplos de cada categoria de erro. |
+| `build.ps1` | Compilação e testes no Windows. |
 
-O código usa apenas a biblioteca padrão de OCaml. O scanner e as funções do parser seguem o template fornecido pelo professor, incluindo a organização por precedência e as funções FOLLOW. Os trechos incompletos foram preenchidos e foram acrescentados tipagem, avaliação, testes e entrada/saída.
+## Compilar e executar
 
-## Correspondência com o enunciado
+É necessário ter OCaml instalado. O compilador é `ocamlc`; no Windows, também é necessário `ocamlrun.exe`. Consulte a [documentação oficial de instalação](https://ocaml.org/install). A versão usada na validação foi OCaml 5.2.1, no Windows.
 
-| Parte exigida | Onde está implementada |
-| --- | --- |
-| Análise léxica e construção da AST | `scan`, `parse_string` e as funções `parse_E*`. |
-| Inferência/verificação de tipos | `typeinfer`, seguindo as regras de cada construção. |
-| Avaliação big-step | `eval`, que devolve valor e memória atualizada. |
-| Referências, leitura e escrita | Casos `New`, `Deref` e `Asg`; funções `load` e `update`. |
-| Escopo de variáveis | Ambientes de tipos e valores estendidos no corpo de cada `let`. |
-| Sequência e repetição | Casos `Seq` e `Whi`, com passagem explícita da memória. |
-| Atribuição restrita a identificador | `Asg of string * ast` e validação em `parse_Easgl`. |
+### Windows
 
-Os comentários no código identificam as funções e as decisões de precedência, escopo e memória.
-
-## Ordem para ler o código
-
-1. Em `l2.ml`, reconhecer os construtores de `tp`, `ast` e `token`.
-2. Seguir `scan`, que transforma o texto em tokens.
-3. Seguir `parse_string` e `parse_E`, que constroem a AST usando as funções de precedência.
-4. Ler `typeinfer`, com um caso para cada construção.
-5. Ler `lookup_value`, `load` e `update`, separando ambiente de valores e memória.
-6. Ler `eval`, prestando atenção em como `memory1` passa para a próxima expressão.
-7. Ler `run`, que conecta as etapas, e depois `main.ml`, que lê o arquivo e mostra a saída.
-
-Para começar, acompanhe apenas a soma nos três pontos: parser, tipagem e avaliador. Depois repita com `let`, atribuição e `while`.
-
-## Compilar e testar no Windows
-
-O compilador local é OCaml 5.2.1 e fica em `.tools/`, junto do opam e de suas dependências. Não é necessário copiar essa pasta para entregar o trabalho.
-
-No PowerShell, dentro da pasta do projeto:
+No PowerShell, com o ambiente OCaml ativo, execute na pasta do projeto:
 
 ```powershell
+ocamlc -version
 .\build.ps1
+.\_build\l2.exe --memoria .\examples\contador.l2
 ```
 
-O comando gera o interpretador e os testes em `_build/`. Uma falha de compilação ou teste interrompe o comando com erro.
-
-Os executáveis do Windows usam o runtime instalado em `.tools/`. O script indica seu caminho na compilação para que a execução direta não dependa de alterar o PATH. Para usar em outra máquina, compile os fontes no ambiente de destino.
-
-Para executar:
+O script procura `ocamlc` no ambiente e gera os executáveis em `_build/`. Também aceita o caminho do compilador:
 
 ```powershell
-.\_build\l2.exe .\examples\conta.l2
-.\_build\l2.exe --memoria .\examples\contador.l2
-.\_build\l2.exe --memoria .\examples\alias.l2
-.\_build\l2.exe --memoria .\examples\fatorial.l2
-.\_build\l2.exe --memoria .\examples\referencias.l2
+.\build.ps1 -Ocamlc "C:\OCaml\bin\ocamlc.exe"
 ```
 
-Saídas esperadas:
+Substitua esse caminho pelo da sua instalação. Como alternativa, o script reconhece `.tools/opam-root/5.2.1/`, quando presente. A pasta `.tools/` não acompanha a entrega e não é necessária se OCaml já estiver disponível no ambiente.
 
-| Arquivo | Tipo | Valor | Memória final com `--memoria` |
-| --- | --- | --- | --- |
-| `conta.l2` | `int` | `14` | `[]` |
-| `contador.l2` | `int` | `3` | `[0 -> 3]` |
-| `alias.l2` | `int` | `20` | `[0 -> 20]` |
-| `fatorial.l2` | `int` | `120` | `[0 -> 6; 1 -> 120]` |
-| `referencias.l2` | `int` | `11` | `[0 -> 9; 1 -> loc(2); 2 -> 2]` |
+Os executáveis gerados usam o runtime encontrado na compilação. Em outra máquina, recompile os fontes com o OCaml instalado nela.
 
-`erro_lexico.l2`, `erro_sintatico.l2` e `erro_tipos.l2` falham nas etapas indicadas pelos nomes. `divisao_zero.l2` passa na tipagem e falha na execução. Esses quatro exemplos encerram com código 1. Uso incorreto dos argumentos encerra com código 2; execução bem-sucedida encerra com código 0.
+### Linux
 
-Revisão em 02/12/2026, no Windows com OCaml 5.2.1: o `build.ps1` compilou os três arquivos e executou 127 testes, todos aprovados. Outras 15 verificações da interface conferiram resultados, mensagens e códigos de saída, incluindo arquivo ausente, argumentos inválidos, caminho com espaços e execução a partir de outro diretório. As instruções de Linux abaixo não foram executadas em uma máquina Linux nesta etapa.
-
-## Compilar em outro ambiente com OCaml
-
-Em Linux, com `ocamlc` disponível:
+Com `ocamlc` disponível, execute na pasta do projeto:
 
 ```sh
 ocamlc -g -o l2 l2.ml main.ml
@@ -89,74 +47,74 @@ ocamlc -g -o tests l2.ml tests.ml
 ./l2 --memoria examples/contador.l2
 ```
 
-A instalação nativa de OCaml e opam está descrita na [documentação oficial](https://ocaml.org/install). O código do projeto não depende de opam depois que um compilador está disponível.
+Essas são as instruções para Linux; a validação realizada neste projeto foi no Windows.
 
-## Entrada e resultado
+## Uso e exemplos
 
-Cada arquivo contém uma expressão L2 completa. Quebras de linha e espaços são ignorados. Não use `;;` para terminar a entrada.
+Cada arquivo contém uma expressão L2 completa, sem `;;` no final. Os formatos de chamada são:
 
-A execução segue: texto → tokens → AST → tipo → valor e memória. O avaliador recebe a AST aprovada, e não o tipo como se fosse um programa novo. Cada execução começa com ambientes e memória vazios.
+- `l2 arquivo.l2`: mostra tipo e valor final.
+- `l2 --memoria arquivo.l2`: mostra também a memória final.
+- `l2 --help` ou `l2 -h`: mostra o uso.
 
-Os erros são classificados como léxicos, sintáticos, de tipos, de execução ou de leitura de arquivo. A posição do erro léxico começa em zero. Os tokens não guardam linha e coluna; os erros sintáticos informam o esperado e o encontrado.
+No Windows, use `_build/l2.exe`; no Linux, `./l2`. O exemplo `contador.l2` produz:
 
-## Decisões da linguagem
+```text
+Tipo: int
+Valor: 3
+Memoria: [0 -> 3]
+```
 
-Autorizado pelo professor na resposta do Moodle de 01/12/2026, às 17h03:
+| Arquivo | Tipo | Valor | Memória final |
+| --- | --- | --- | --- |
+| `conta.l2` | `int` | `14` | `[]` |
+| `alias.l2` | `int` | `20` | `[0 -> 20]` |
+| `fatorial.l2` | `int` | `120` | `[0 -> 6; 1 -> 120]` |
+| `referencias.l2` | `int` | `11` | `[0 -> 9; 1 -> loc(2); 2 -> 2]` |
 
-- O condicional é `if E then E else { E }`. Chaves não são um agrupamento genérico; o ramo `then` não usa um bloco de chaves.
-- A atribuição usa `Asg of string * ast`. O parser verifica se a árvore à esquerda de `:=` é um identificador. Um agrupamento como `(x) := 2` também representa esse identificador.
+`loc(2)` indica uma referência à célula 2. Localizações são internas e não são literais da entrada.
 
-Convenções adotadas onde os PDFs não detalham todos os operadores:
+## Testes e erros
 
-- `!` lê referências; `not` nega booleanos. `deref` não é palavra-chave.
-- Aritmética e comparações de ordem recebem inteiros. `=` compara somente inteiros.
-- `&&` e `||` recebem booleanos e avaliam ambos os operandos, da esquerda para a direita. Não há curto-circuito na avaliação de L2.
-- A divisão é inteira, truncada em direção a zero. Divisão por zero gera erro.
-- Literais numéricos contêm apenas dígitos. Para obter um negativo, escreva `0 - 3`; não há menos unário na gramática adotada.
-- Números usam `int` de OCaml, de tamanho limitado. Um literal fora do limite gera erro léxico; operações aritméticas seguem o comportamento de `int` de OCaml para overflow.
-- Identificadores começam com letra minúscula e continuam com letras minúsculas ou dígitos, como no scanner do template.
-- O valor unit é escrito `()`, com os parênteses adjacentes, conforme o token `LRPAR` do template.
-- Não foram acrescentados comentários, funções, strings, entrada interativa nem outros recursos a L2.
+`build.ps1` executa os 127 testes de `tests.ml`. Em Linux, compile e execute `tests` pelos comandos acima. A suíte verifica valores e memória, precedência, escopo, referências compartilhadas e aninhadas, ordem de avaliação e rejeição de entradas inválidas. Falhas identificam o caso e encerram os testes com código 1.
 
-O enunciado detalha as operações de adição e menor-que e permite outras operações binárias. As convenções acima para igualdade, operadores booleanos e literais numéricos são decisões da implementação; a resposta do Moodle confirma especificamente o formato do `if` e da atribuição.
+`erro_lexico.l2`, `erro_sintatico.l2` e `erro_tipos.l2` falham nas etapas indicadas pelos nomes. `divisao_zero.l2` passa na tipagem e falha na avaliação.
 
-## Regras que precisam ser respeitadas
+| Código de saída | Significado |
+| --- | --- |
+| `0` | Execução bem-sucedida ou pedido de ajuda. |
+| `1` | Erro de arquivo, léxico, sintático, de tipos ou de execução. |
+| `2` | Argumentos ausentes, extras, opção desconhecida ou formato de chamada inválido. |
 
-- `let` verifica a anotação e introduz o nome somente no corpo. Um nome interno pode sombrear um externo.
-- `if` exige condição booleana e ramos do mesmo tipo. Ambos são tipados; somente o escolhido é executado.
-- Atribuição exige que o nome tenha tipo referência e que o conteúdo novo seja compatível. Retorna `()`.
-- Em `e1; e2`, `e1` precisa ter tipo `unit`; o resultado é o de `e2`.
-- `while` exige condição `bool` e corpo `unit`. Retorna `()` e reavalia a condição a cada repetição.
-- A atribuição agrupa à direita. Soma, subtração, multiplicação, divisão, comparações e operações booleanas agrupam à esquerda.
-- `Loc` é interno. O parser nunca cria localizações a partir de números escritos pelo usuário.
+Erros léxicos informam uma posição no texto, contada a partir de zero. Os tokens não guardam linha e coluna; erros sintáticos indicam o esperado e o encontrado. Para um arquivo cujo nome começa com `-`, use um prefixo de caminho, como `./-entrada.l2`.
 
-Um programa bem tipado ainda pode dividir por zero ou não terminar. Não há limite artificial de iterações no `while`.
+## Sintaxe e decisões da linguagem
 
-## Como a memória é simulada
+Na resposta do Moodle de 01/12/2026, às 17h03, o professor autorizou `if E then E else { E }` e `Asg of string * ast`, com validação do destino no parser.
 
-O ambiente de tipos associa nomes a tipos. O ambiente de valores associa nomes a valores. A memória associa endereços inteiros a valores, todos usando listas de pares.
+- `else`, corpo do `let` e corpo do `while` usam chaves. O ramo `then` é uma expressão, sem bloco genérico de chaves.
+- A atribuição exige um identificador como destino; `(x) := 2` também representa esse identificador.
+- Atribuição agrupa à direita; sequência e operadores binários agrupam à esquerda, respeitando as precedências da gramática.
+- `!` lê uma referência; `not` nega um booleano. `deref` é identificador.
+- Aritmética, comparações de ordem e igualdade `=` recebem inteiros.
+- `&&` e `||` recebem booleanos e avaliam ambos os operandos da esquerda para a direita, sem curto-circuito.
+- Divisão é inteira, truncada em direção a zero; divisão por zero gera erro.
+- Literais numéricos contêm dígitos. Para obter um negativo, use `0 - 3`; não foi acrescentado menos unário.
+- Identificadores começam com letra minúscula e continuam com letras minúsculas ou dígitos.
+- A unidade é escrita `()`, com parênteses adjacentes, conforme a tokenização adotada. `( )` não é aceito.
 
-Por exemplo, um nome `x` pode estar ligado a `Loc 0`, enquanto a memória contém a célula 0 com `Num 10`. `!x` consulta essa célula; `x := 20` substitui seu conteúdo e mantém o endereço. Se `y` também estiver ligado a `Loc 0`, a alteração será visível por ambos.
+O enunciado detalha adição e menor-que e permite outras operações binárias. Igualdade restrita a inteiros, avaliação estrita dos booleanos, formato dos literais e tokenização da unidade são convenções da implementação, não novas confirmações do professor. Não foram acrescentadas funções, strings ou comentários a L2.
 
-`new` avalia a expressão inicial e cria uma célula com endereço igual ao tamanho da memória resultante. Isso funciona porque células não são apagadas e atualização não acrescenta entradas duplicadas. A memória de uma execução válida cresce com endereços 0, 1, 2 e assim por diante.
+Números usam `int` de OCaml: literais fora do limite geram erro léxico; overflow aritmético segue o comportamento desse tipo. Um programa bem tipado pode dividir por zero ou não terminar. O `while` não tem limite artificial de iterações.
 
-O avaliador recebe ambiente, memória e expressão, e devolve valor e memória atualizada. A memória resultante da expressão esquerda é entregue à direita. O `while` preserva também os efeitos da última avaliação falsa da condição. A implementação do `let` usa ambiente de valores para realizar as ligações descritas por substituição nas regras do enunciado.
+## Avaliação e memória
 
-Consulta e atualização são lineares no número de células. As listas foram escolhidas pela simplicidade e pelo tamanho dos programas do trabalho.
+O fluxo é texto → tokens → AST → verificação de tipos → avaliação. Cada execução começa com ambientes e memória vazios.
 
-## Para apresentar
+O ambiente de tipos associa nomes a tipos; o ambiente de valores associa nomes a valores; a memória associa endereços inteiros a valores armazenados. As três estruturas usam listas de pares.
 
-1. Executar `conta.l2` e explicar a precedência no parser.
-2. Executar `contador.l2` com `--memoria` e acompanhar a célula 0.
-3. Executar `alias.l2` e explicar por que alterar `y` muda o conteúdo lido por `x`.
-4. Executar `fatorial.l2` e mostrar duas células independentes.
-5. Executar os quatro exemplos de erro e distinguir suas etapas.
-6. Localizar `parse_Easgl`, `typeinfer` e `eval`, relacionando os três casos de atribuição.
+`new` calcula o conteúdo inicial e cria uma célula com endereço igual ao tamanho da memória resultante. Isso fornece um endereço novo porque células não são apagadas e `update` substitui entradas sem duplicá-las. `!` consulta uma célula; `:=` atualiza seu conteúdo e devolve `()`.
 
-A saída no terminal mostra tipo, valor e, opcionalmente, memória. Os exemplos permitem conferir os resultados e demonstrar as construções da linguagem.
+Se `x` e `y` guardam o mesmo `Loc`, escrever por um altera o conteúdo lido pelo outro. O ambiente guarda a localização, não uma cópia do conteúdo. Busca e atualização são lineares no número de entradas.
 
-## Entrega
-
-Antes de enviar, preencher os nomes dos três integrantes conforme a orientação da disciplina e confirmar o prazo no Moodle. Não enviar `.tools/`, `_build/` nem `tmp/`; são ferramentas e arquivos gerados nesta máquina.
-
-O pacote `entrega-l2.zip` contém os fontes, este README, o script de compilação e os exemplos.
+`let` estende o ambiente somente no corpo. `if` verifica os tipos dos dois ramos, mas executa apenas o escolhido. Em `e1; e2`, a primeira expressão deve ter tipo `unit`. O `while` exige condição `bool` e corpo `unit`; reavalia a condição com a memória atualizada e preserva os efeitos da última condição falsa.
