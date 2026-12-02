@@ -1,0 +1,9 @@
+let x : ref int = new 1 in {
+  let r : ref ref int = new x in {
+    let old : ref int = !r in {
+      r := new 2;
+      old := 9;
+      !!r + !x
+    }
+  }
+}

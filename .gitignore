@@ -1,0 +1,13 @@
+.tools/
+_build/
+tmp/
+output/
+materiais_moodle/
+PLANO*.md
+*.pdf
+*.zip
+*.cmi
+*.cmo
+*.cmx
+*.o
+*.exe

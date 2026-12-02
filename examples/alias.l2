@@ -1,0 +1,6 @@
+let x : ref int = new 10 in {
+  let y : ref int = x in {
+    y := 20;
+    !x
+  }
+}

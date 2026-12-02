@@ -1,0 +1,11 @@
+let n : int = 5 in {
+  let i : ref int = new 1 in {
+    let result : ref int = new 1 in {
+      while !i <= n do {
+        result := !result * !i;
+        i := !i + 1
+      };
+      !result
+    }
+  }
+}
