@@ -2,6 +2,12 @@
 
 Trabalho de Linguagens de Programação I. O programa faz análise léxica, constrói a AST, verifica os tipos e avalia expressões L2 com memória explícita. O scanner e o parser partem do template fornecido na disciplina. A implementação usa apenas a biblioteca padrão de OCaml.
 
+## Grupo 9
+
+- MATHEUS KRZESINSKI DA SILVA
+- JOAO PEDRO PORTO PIRES DE OLIVEIRA
+- NORBERTO SCHOSSLER DE NARDIN TEIXEIRA
+
 ## Arquivos
 
 | Arquivo | Conteúdo |
