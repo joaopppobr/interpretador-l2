@@ -82,7 +82,7 @@ Memoria: [0 -> 3]
 
 ## Testes e erros
 
-`build.ps1` executa os 127 testes de `tests.ml`. Em Linux, compile e execute `tests` pelos comandos acima. A suíte verifica valores e memória, precedência, escopo, referências compartilhadas e aninhadas, ordem de avaliação e rejeição de entradas inválidas. Falhas identificam o caso e encerram os testes com código 1.
+`build.ps1` executa os 20 testes de `tests.ml`. Em Linux, compile e execute `tests` pelos comandos acima. Os casos verificam sintaxe, operações, escopo, condicionais, referências, memória, ordem de avaliação, repetição e erros. Falhas identificam o caso e encerram os testes com código 1.
 
 `erro_lexico.l2`, `erro_sintatico.l2` e `erro_tipos.l2` falham nas etapas indicadas pelos nomes. `divisao_zero.l2` passa na tipagem e falha na avaliação.
 
